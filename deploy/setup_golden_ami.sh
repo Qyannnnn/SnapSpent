@@ -16,7 +16,14 @@ APP_HOME=/opt/snapspent
 export DEBIAN_FRONTEND=noninteractive
 export NEEDRESTART_MODE=a          # no interactive "restart services?" prompt on Ubuntu 24.04
 
+wait_for_apt() {   # a new Ubuntu instance runs unattended-upgrades in the background
+    while fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock >/dev/null 2>&1; do
+        echo "    waiting for background package updates to finish..."; sleep 10
+    done
+}
+
 echo "==> 1/7 OS packages"
+wait_for_apt
 apt-get update -q
 apt-get upgrade -y -q
 apt-get install -y -q nginx tesseract-ocr tesseract-ocr-eng python3-venv python3-pip \
@@ -61,6 +68,7 @@ systemctl enable snapspent
 echo "==> 7/7 CloudWatch agent (memory, disk, application logs)"
 if ! command -v /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl >/dev/null; then
     curl -fsSL https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb -o /tmp/cwagent.deb
+    wait_for_apt
     dpkg -i -E /tmp/cwagent.deb
     rm -f /tmp/cwagent.deb
 fi

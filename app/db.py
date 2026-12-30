@@ -24,9 +24,12 @@ def _connect():
         write_timeout=15,
     )
     if cfg.get("DB_SSL_CA"):
-        kwargs["ssl"] = {"ca": cfg["DB_SSL_CA"]}
+        # Pass the CA as ssl_ca, not inside an ssl={...} dict: when ssl_verify_* is also
+        # given, PyMySQL replaces the dict and would fall back to the system CA store,
+        # which does not contain the RDS root ("self-signed certificate in chain").
+        kwargs["ssl_ca"] = cfg["DB_SSL_CA"]
         kwargs["ssl_verify_cert"] = True
-        kwargs["ssl_verify_identity"] = True
+        kwargs["ssl_verify_identity"] = cfg.get("DB_SSL_VERIFY_IDENTITY", True)
     return pymysql.connect(**kwargs)
 
 
