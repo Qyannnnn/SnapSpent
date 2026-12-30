@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Check receipt{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Check the details</h1>
+    <p class="muted">
+      {% if receipt.ocr_amount is not none %}We read this receipt in {{ (receipt.ocr_ms / 1000)|round(1) }} s. Fix anything that looks wrong.
+      {% else %}We could not find the total. Please fill it in.{% endif %}
+    </p>
+  </div>
+</div>
+
+<section class="grid-2">
+  <div class="card receipt-preview">
+    <img src="{{ url_for('views.receipt_image', receipt_id=receipt.id) }}" alt="Receipt photo" loading="lazy">
+    {% if receipt.ocr_text %}
+    <details>
+      <summary>Text we read</summary>
+      <pre class="ocr-text">{{ receipt.ocr_text }}</pre>
+    </details>
+    {% endif %}
+  </div>
+  <div class="card">
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% include "_expense_fields.html" %}
+      <button type="submit" class="button primary full">Save expense</button>
+    </form>
+    <form method="post" action="{{ url_for('views.discard_receipt', receipt_id=receipt.id) }}" class="center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="link-button danger">Discard this receipt</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<section class="card center">
+  <p class="error-code">{{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p><a class="button" href="{{ url_for('views.index') }}">Back to SnapSpend</a></p>
+</section>
+{% endblock %}

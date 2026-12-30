@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Export{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Export to CSV</h1>
+    <p class="muted">The file is saved to cloud storage and downloaded through a private link that expires after 5 minutes.</p>
+  </div>
+</div>
+
+<section class="card narrow">
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="radio"><input type="radio" name="scope" value="month" checked> One month
+      <input type="month" name="month" value="{{ month }}" aria-label="Month"></label>
+    <label class="radio"><input type="radio" name="scope" value="all"> All expenses</label>
+    <button type="submit" class="button primary full">Download CSV</button>
+  </form>
+</section>
+
+{% if history %}
+<section class="card narrow">
+  <h2>Recent exports</h2>
+  <ul class="list">
+    {% for x in history %}
+    <li><a class="list-row" href="{{ url_for('views.download_export', export_id=x.id) }}">
+      <span>{{ x.s3_key.rsplit('/', 1)[-1] }}<span class="muted small"> · {{ x.row_count }} rows · {{ x.created_at.strftime('%d %b %Y %H:%M') }}</span></span>
+      <span>⬇</span></a></li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">Exports are kept for 30 days.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+<label>Shop
+  <input type="text" name="merchant" value="{{ form.merchant }}" maxlength="100" required>
+</label>
+<div class="row-2">
+  <label>Amount (RM)
+    <input type="number" name="amount" value="{{ form.amount }}" step="0.01" min="0.01" inputmode="decimal" required>
+  </label>
+  <label>Date
+    <input type="date" name="expense_date" value="{{ form.expense_date }}" required>
+  </label>
+</div>
+<label>Category
+  <select name="category_id" required>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {{ 'selected' if form.category_id|string == c.id|string }}>{{ c.name }}{{ ' (custom)' if c.user_id }}</option>
+    {% endfor %}
+  </select>
+</label>

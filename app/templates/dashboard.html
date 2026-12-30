@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Hi, {{ current_user.display_name }}</h1>
+    <p class="muted">Your spending in {{ month_label }}</p>
+  </div>
+  <form method="get" class="inline-form">
+    <input type="month" name="month" value="{{ month }}" aria-label="Month" onchange="this.form.submit()">
+  </form>
+</div>
+
+<a class="scan-cta" href="{{ url_for('views.scan') }}">
+  <span class="scan-icon" aria-hidden="true">📷</span>
+  <span><strong>Scan a receipt</strong><br><span class="muted">Take a photo and we fill in the details</span></span>
+</a>
+
+<section class="stats" id="stats" data-month="{{ month }}">
+  <div class="stat card"><span class="stat-label">Spent</span><span class="stat-value" id="stat-spent">–</span></div>
+  <div class="stat card"><span class="stat-label">Budget</span><span class="stat-value" id="stat-budget">–</span></div>
+  <div class="stat card"><span class="stat-label">Receipts scanned</span><span class="stat-value" id="stat-receipts">–</span></div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Last 6 months</h2>
+    <div class="chart-box"><canvas id="monthlyChart" aria-label="Spending per month"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>By category</h2>
+    <div class="chart-box"><canvas id="categoryChart" aria-label="Spending by category"></canvas></div>
+    <p class="muted empty" id="category-empty" hidden>No expenses this month yet.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Budgets</h2>
+    <div id="budget-list"></div>
+    <p class="muted empty" id="budget-empty" hidden>No budgets set. <a href="{{ url_for('views.budgets') }}">Set monthly limits</a></p>
+  </div>
+  <div class="card">
+    <h2>Recent expenses</h2>
+    <ul class="list" id="recent-list"></ul>
+    <p class="muted empty" id="recent-empty" hidden>Nothing yet. Scan your first receipt!</p>
+    <p><a href="{{ url_for('views.expenses') }}">See all expenses →</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"
+        data-summary-url="{{ url_for('api.summary') }}"
+        data-edit-url="{{ url_for('views.edit_expense', expense_id=0) }}"></script>
+{% endblock %}
