@@ -18,29 +18,40 @@
     document.getElementById("stat-budget").textContent = data.budget_total > 0 ? rm(data.budget_total) : "Not set";
     document.getElementById("stat-receipts").textContent = data.receipt_count;
 
-    new Chart(document.getElementById("monthlyChart"), {
-      type: "bar",
-      data: {
-        labels: data.monthly.map((m) => m.month),
-        datasets: [{ label: "Spent (RM)", data: data.monthly.map((m) => m.total), backgroundColor: "#0f766e", borderRadius: 6 }],
-      },
-      options: { maintainAspectRatio: false, plugins: { legend: { display: false },
-        tooltip: { callbacks: { label: (c) => rm(c.parsed.y) } } }, scales: { y: { beginAtZero: true } } },
-    });
-
-    if (data.by_category.length) {
-      new Chart(document.getElementById("categoryChart"), {
-        type: "doughnut",
+    // Charts are optional: if Chart.js fails to load, the numbers, budgets and
+    // recent expenses below still render.
+    try {
+      if (typeof Chart === "undefined") throw new Error("Chart.js not loaded");
+      new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
         data: {
-          labels: data.by_category.map((c) => c.name),
-          datasets: [{ data: data.by_category.map((c) => c.total), backgroundColor: data.by_category.map((c) => c.color) }],
+          labels: data.monthly.map((m) => m.month),
+          datasets: [{ label: "Spent (RM)", data: data.monthly.map((m) => m.total), backgroundColor: "#0f766e", borderRadius: 6 }],
         },
-        options: { maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom" },
-          tooltip: { callbacks: { label: (c) => c.label + ": " + rm(c.parsed) } } } },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: (c) => rm(c.parsed.y) } } }, scales: { y: { beginAtZero: true } } },
       });
-    } else {
-      document.getElementById("categoryChart").parentElement.hidden = true;
-      document.getElementById("category-empty").hidden = false;
+
+      if (data.by_category.length) {
+        new Chart(document.getElementById("categoryChart"), {
+          type: "doughnut",
+          data: {
+            labels: data.by_category.map((c) => c.name),
+            datasets: [{ data: data.by_category.map((c) => c.total), backgroundColor: data.by_category.map((c) => c.color) }],
+          },
+          options: { maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom" },
+            tooltip: { callbacks: { label: (c) => c.label + ": " + rm(c.parsed) } } } },
+        });
+      } else {
+        document.getElementById("categoryChart").parentElement.hidden = true;
+        document.getElementById("category-empty").hidden = false;
+      }
+    } catch (err) {
+      ["monthlyChart", "categoryChart"].forEach((id) => {
+        const box = document.getElementById(id).parentElement;
+        box.replaceChildren(el("p", { class: "muted empty" }, "Charts could not be loaded. The totals below are still correct."));
+        box.style.height = "auto";
+      });
     }
 
     const budgetList = document.getElementById("budget-list");
