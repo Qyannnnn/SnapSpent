@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Expenses</h1>
+    <p class="muted">{{ 'All time' if show_all else month_label }} · {{ rows|length }} item{{ '' if rows|length == 1 else 's' }} · <strong>RM {{ '{:,.2f}'.format(total) }}</strong></p>
+  </div>
+  <div class="actions">
+    <form method="get" class="inline-form">
+      <input type="month" name="month" value="{{ month }}" aria-label="Month" onchange="this.form.submit()">
+    </form>
+    <a class="button" href="{{ url_for('views.expenses', month='all') }}">All</a>
+    <a class="button primary" href="{{ url_for('views.new_expense') }}">+ Add</a>
+  </div>
+</div>
+
+<section class="card">
+  {% if rows %}
+  <ul class="list">
+    {% for r in rows %}
+    <li>
+      <a class="list-row" href="{{ url_for('views.edit_expense', expense_id=r.id) }}">
+        <span><span class="dot" style="background: {{ r.color }}"></span><strong>{{ r.merchant }}</strong>
+          <span class="muted small"> · {{ r.category }} · {{ r.expense_date.strftime('%d %b %Y') }}{{ ' · 🧾' if r.receipt_id }}</span></span>
+        <span class="amount">RM {{ '{:,.2f}'.format(r.amount) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted center">No expenses here yet. <a href="{{ url_for('views.scan') }}">Scan a receipt</a></p>
+  {% endif %}
+</section>
+{% endblock %}

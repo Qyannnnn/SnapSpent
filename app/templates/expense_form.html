@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<section class="card narrow">
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include "_expense_fields.html" %}
+    <button type="submit" class="button primary full">Save</button>
+  </form>
+  {% if expense %}
+    {% if expense.receipt_id %}
+      <p class="center"><a href="{{ url_for('views.receipt_image', receipt_id=expense.receipt_id) }}" target="_blank" rel="noopener">View original receipt</a></p>
+    {% endif %}
+    <form method="post" action="{{ url_for('views.delete_expense', expense_id=expense.id) }}" class="center"
+          onsubmit="return confirm('Delete this expense?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="link-button danger">Delete expense</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

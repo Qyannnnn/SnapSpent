@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Monthly budgets</h1>
+    <p class="muted">Set a limit for any category. Leave it empty for no limit. Spending shown for {{ month_label }}.</p>
+  </div>
+</div>
+
+<section class="card">
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <table class="table">
+      <thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Limit (RM)</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><span class="dot" style="background: {{ r.color }}"></span>{{ r.name }}{% if r.user_id %} <span class="tag">custom</span>{% endif %}</td>
+          <td class="num {{ 'over' if r.monthly_limit and r.spent > r.monthly_limit }}">RM {{ '{:,.2f}'.format(r.spent) }}</td>
+          <td class="num"><input type="number" name="limit_{{ r.id }}" step="0.01" min="0.01" inputmode="decimal"
+                 value="{{ '%.2f'|format(r.monthly_limit) if r.monthly_limit is not none }}" aria-label="Limit for {{ r.name }}"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button type="submit" class="button primary">Save budgets</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Add a category</h2>
+  <form method="post" action="{{ url_for('views.create_category') }}" class="form row-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="name" maxlength="50" placeholder="e.g. Pet care" required aria-label="Category name">
+    <input type="color" name="color" value="#0ea5e9" aria-label="Colour">
+    <button type="submit" class="button">Add</button>
+  </form>
+</section>
+{% endblock %}
