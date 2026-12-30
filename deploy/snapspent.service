@@ -1,0 +1,29 @@
+[Unit]
+Description=SnapSpend (gunicorn + Flask)
+After=network-online.target
+Wants=network-online.target
+# Starts only after user data has written the region and SSM path.
+ConditionPathExists=/etc/snapspent/snapspent.env
+
+[Service]
+Type=simple
+User=snapspent
+Group=snapspent
+WorkingDirectory=/opt/snapspent
+EnvironmentFile=/etc/snapspent/snapspent.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DB_SSL_CA=/opt/snapspent/certs/rds-global-bundle.pem
+Environment=LOG_FILE=/var/log/snapspent/app.log
+Environment=METRICS_ENABLED=true
+ExecStart=/opt/snapspent/venv/bin/gunicorn -c /opt/snapspent/deploy/gunicorn.conf.py wsgi:app
+Restart=always
+RestartSec=5
+# Hardening: unprivileged user, read-only system, private /tmp for Tesseract files.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/snapspent
+
+[Install]
+WantedBy=multi-user.target

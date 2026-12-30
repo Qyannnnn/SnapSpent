@@ -1,0 +1,32 @@
+{
+  "Rules": [
+    {
+      "ID": "receipts-keep-current-expire-old-versions",
+      "Filter": { "Prefix": "receipts/" },
+      "Status": "Enabled",
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    },
+    {
+      "ID": "exports-expire-after-30-days",
+      "Filter": { "Prefix": "exports/" },
+      "Status": "Enabled",
+      "Expiration": { "Days": 30 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    },
+    {
+      "ID": "healthcheck-cleanup",
+      "Filter": { "Prefix": "healthcheck/" },
+      "Status": "Enabled",
+      "Expiration": { "Days": 1 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 1 }
+    },
+    {
+      "ID": "remove-expired-delete-markers",
+      "Filter": {},
+      "Status": "Enabled",
+      "Expiration": { "ExpiredObjectDeleteMarker": true }
+    }
+  ]
+}
