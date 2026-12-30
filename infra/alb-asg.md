@@ -10,9 +10,8 @@
 
 ## Switching from the placeholder to the real app
 
-1. Launch templates, `expense-lt`, Actions, Modify template (create new version) with the settings above.
-2. Set the new version as the default.
-3. ASG, Instance refresh: minimum healthy 50%, warm-up 120 s. Instances are replaced one at a time with no downtime.
+1. Launch templates, `expense-lt`, Actions, Modify template (create new version) with the settings above, then set it as the default. The ASG uses version Latest.
+2. Learner Lab denies `autoscaling:StartInstanceRefresh`, so replace the instances by hand: terminate one, wait until its replacement is Healthy in `expense-tg`, then terminate the other. See `tests/rolling-replacement/`.
 
 ## Why these values
 
