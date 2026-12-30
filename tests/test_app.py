@@ -210,3 +210,18 @@ def test_upload_limit(client):
     r = client.post("/scan", data={"csrf_token": csrf(client, "/scan"), "receipt": (io.BytesIO(big), "big.jpg")},
                     content_type="multipart/form-data")
     assert r.status_code == 413
+
+
+# ------------------------------------------------------------------ TLS to the database
+def test_database_connection_uses_tls_with_given_ca(app, monkeypatch):
+    """Regression: the RDS CA bundle must actually be used (it was ignored once)."""
+    import os
+    import pytest
+    from app import db
+    ca = os.environ.get("TEST_DB_SSL_CA")
+    if not ca:
+        pytest.skip("set TEST_DB_SSL_CA to the MySQL server's CA file to run this test")
+    app.config.update(DB_SSL_CA=ca, DB_SSL_VERIFY_IDENTITY=False)   # local certs have no hostname
+    with app.app_context():
+        cipher = db.query("SHOW STATUS LIKE 'Ssl_cipher'", one=True)["Value"]
+    assert cipher.startswith("TLS")
